@@ -74,7 +74,7 @@ namespace RangeFinder
             colFileType = new DataGridViewTextBoxColumn();
             colSize = new DataGridViewTextBoxColumn();
             colLastModified = new DataGridViewTextBoxColumn();
-            txtLineGrab = new TextBox();
+            txtLineGrab = new TextBoxWithCustomWordBoundaries();
             lstTextMatches = new ListViewWithScrollHook();
             mnuTextMatchContext = new ContextMenuStrip(components);
             mnuTextMatchLineCopy = new ToolStripMenuItem();
@@ -815,7 +815,7 @@ namespace RangeFinder
         private ToolStripMenuItem mnuTreatAsNonText;
         private ToolStripMenuItem mnuAlwaysEvaluateFile;
         private ToolStripSeparator toolStripSeparator4;
-        private TextBox txtLineGrab;
+        private TextBoxWithCustomWordBoundaries txtLineGrab;
         private Panel pnlSearchStats;
         private TextBox txtSearchStats;
         private ComboBox cmbObjectsToInclude;
