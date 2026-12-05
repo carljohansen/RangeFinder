@@ -13,6 +13,7 @@ public class TextBoxWithCustomWordBoundaries : TextBox
 {
     private MouseDragMode dragMode = MouseDragMode.None;
     private int startCharIndex = -1;
+    private int endCharIndex = -1;
 
     // Windows message constants
     private const int WM_LBUTTONDOWN = 0x0201;
@@ -22,6 +23,8 @@ public class TextBoxWithCustomWordBoundaries : TextBox
 
     protected override void WndProc(ref Message m)
     {
+        int currentCharIndex; // Temporarily holds the char index under the mouse in all the different situations.
+
         switch (m.Msg)
         {
             case WM_LBUTTONDOWN:
@@ -33,9 +36,9 @@ public class TextBoxWithCustomWordBoundaries : TextBox
                 break;
 
             case WM_MOUSEMOVE:
-                if (dragMode != MouseDragMode.None)
+                if (dragMode == MouseDragMode.Character)
                 {
-                    int currentCharIndex = GetCharIndexFromMouse(m);
+                    currentCharIndex = GetCharIndexFromMouse(m);
                     int length = currentCharIndex - startCharIndex;
                     if (length >= 0)
                     {
@@ -48,6 +51,26 @@ public class TextBoxWithCustomWordBoundaries : TextBox
                         this.SelectionLength = startCharIndex - currentCharIndex;
                     }
                 }
+                else if (dragMode == MouseDragMode.Word)
+                {
+                    currentCharIndex = GetCharIndexFromMouse(m);
+                    var (dragExtensionStartPos, selectionLength) = CustomWordSelector.GetWordAtPosition(this.Text, currentCharIndex - 1);
+                    if (dragExtensionStartPos < 0)
+                    {
+                        break;
+                    }
+                    if (dragExtensionStartPos < startCharIndex)
+                    {
+                        this.SelectionStart = dragExtensionStartPos;
+                        this.SelectionLength = endCharIndex - dragExtensionStartPos;
+                    }
+                    else
+                    {
+                        var rhsCharIndex = dragExtensionStartPos + selectionLength;
+                        this.SelectionStart = startCharIndex;
+                        this.SelectionLength = rhsCharIndex - startCharIndex;
+                    }
+                }
                 break;
 
             case WM_LBUTTONUP:
@@ -56,12 +79,13 @@ public class TextBoxWithCustomWordBoundaries : TextBox
 
             case WM_LBUTTONDBLCLK:
                 dragMode = MouseDragMode.Word;
-                startCharIndex = GetCharIndexFromMouse(m);
-                //if (start < 1) start = 1;
-                var (startPos, doubleClickSelectionlength) = CustomWordSelector.GetWordAtPosition(this.Text, startCharIndex - 1);
+                currentCharIndex = GetCharIndexFromMouse(m);
+                var (startPos, doubleClickSelectionlength) = CustomWordSelector.GetWordAtPosition(this.Text, currentCharIndex - 1);
 
                 this.SelectionStart = startPos;
                 this.SelectionLength = doubleClickSelectionlength;
+                startCharIndex = startPos;
+                endCharIndex = startCharIndex + doubleClickSelectionlength;
                 return;
         }
 
