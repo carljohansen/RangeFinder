@@ -38,18 +38,7 @@ public class TextBoxWithCustomWordBoundaries : TextBox
             case WM_MOUSEMOVE:
                 if (dragMode == MouseDragMode.Character)
                 {
-                    currentCharIndex = GetCharIndexFromMouse(m);
-                    int length = currentCharIndex - startCharIndex;
-                    if (length >= 0)
-                    {
-                        this.SelectionStart = startCharIndex;
-                        this.SelectionLength = length;
-                    }
-                    else
-                    {
-                        this.SelectionStart = currentCharIndex;
-                        this.SelectionLength = startCharIndex - currentCharIndex;
-                    }
+                    break; // Default handling is already fine.
                 }
                 else if (dragMode == MouseDragMode.Word)
                 {
