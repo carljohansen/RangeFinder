@@ -2,23 +2,82 @@
 
 namespace RangeFinder.Controls;
 
+internal enum MouseDragMode
+{
+    None,
+    Character,
+    Word
+}
+
 public class TextBoxWithCustomWordBoundaries : TextBox
 {
-    protected override void WndProc(ref System.Windows.Forms.Message m)
+    private MouseDragMode dragMode = MouseDragMode.None;
+    private int startCharIndex = -1;
+
+    // Windows message constants
+    private const int WM_LBUTTONDOWN = 0x0201;
+    private const int WM_MOUSEMOVE = 0x0200;
+    private const int WM_LBUTTONUP = 0x0202;
+    private const int WM_LBUTTONDBLCLK = 0x0203;
+
+    protected override void WndProc(ref Message m)
     {
-        if (m.Msg == 0x0203) // WM_LBUTTONDBLCLK
+        switch (m.Msg)
         {
-            int start = this.SelectionStart;
-            if (start < 1) start = 1;
-            var (startPos, length) = CustomWordSelector.GetWordAtPosition(this.Text, start - 1);
+            case WM_LBUTTONDOWN:
+                // Capture starting position
+                dragMode = MouseDragMode.Character;
+                startCharIndex = GetCharIndexFromMouse(m);
+                this.SelectionStart = startCharIndex;
+                this.SelectionLength = 0;
+                break;
 
-            this.SelectionStart = startPos;
-            this.SelectionLength = length;
-            return;
+            case WM_MOUSEMOVE:
+                if (dragMode != MouseDragMode.None)
+                {
+                    int currentCharIndex = GetCharIndexFromMouse(m);
+                    int length = currentCharIndex - startCharIndex;
+                    if (length >= 0)
+                    {
+                        this.SelectionStart = startCharIndex;
+                        this.SelectionLength = length;
+                    }
+                    else
+                    {
+                        this.SelectionStart = currentCharIndex;
+                        this.SelectionLength = startCharIndex - currentCharIndex;
+                    }
+                }
+                break;
 
-            // TODO: a side effect of this is that a subsequent mouse drag will not alter the selection at all.
+            case WM_LBUTTONUP:
+                dragMode = MouseDragMode.None;
+                break;
+
+            case WM_LBUTTONDBLCLK:
+                dragMode = MouseDragMode.Word;
+                startCharIndex = GetCharIndexFromMouse(m);
+                //if (start < 1) start = 1;
+                var (startPos, doubleClickSelectionlength) = CustomWordSelector.GetWordAtPosition(this.Text, startCharIndex - 1);
+
+                this.SelectionStart = startPos;
+                this.SelectionLength = doubleClickSelectionlength;
+                return;
         }
 
-        base.WndProc(ref m);
+        base.WndProc(ref m); // Let default processing happen
+    }
+
+    private int GetCharIndexFromMouse(Message m)
+    {
+        // Extract mouse coordinates from lParam
+        int x = (short)(m.LParam.ToInt32() & 0xFFFF);
+        int y = (short)((m.LParam.ToInt32() >> 16) & 0xFFFF);
+
+        // Convert to client coordinates
+        var point = new System.Drawing.Point(x, y);
+
+        // Map to character index
+        return this.GetCharIndexFromPosition(point);
     }
 }
