@@ -43,7 +43,7 @@ public class TextBoxWithCustomWordBoundaries : TextBox
                 else if (dragMode == MouseDragMode.Word)
                 {
                     currentCharIndex = GetCharIndexFromMouse(m);
-                    var (dragExtensionStartPos, selectionLength) = CustomWordSelector.GetWordAtPosition(this.Text, currentCharIndex - 1);
+                    var (dragExtensionStartPos, selectionLength) = CustomWordSelector.GetWordAtPosition(this.Text, currentCharIndex);
                     if (dragExtensionStartPos < 0)
                     {
                         break;
@@ -69,7 +69,7 @@ public class TextBoxWithCustomWordBoundaries : TextBox
             case WM_LBUTTONDBLCLK:
                 dragMode = MouseDragMode.Word;
                 currentCharIndex = GetCharIndexFromMouse(m);
-                var (startPos, doubleClickSelectionlength) = CustomWordSelector.GetWordAtPosition(this.Text, currentCharIndex - 1);
+                var (startPos, doubleClickSelectionlength) = CustomWordSelector.GetWordAtPosition(this.Text, currentCharIndex);
 
                 this.SelectionStart = startPos;
                 this.SelectionLength = doubleClickSelectionlength;
