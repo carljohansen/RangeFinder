@@ -14,6 +14,8 @@ public class TextCriterionHistory
 
     private readonly Func<string, string, bool> _customEqualityCheck;
 
+    public static bool CaseInsensitiveEqualityCheck(string a, string b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
+
     public int MaxItems { get; init; }
 
     public TextCriterionHistory(int maxItems, string? fileName, Func<string, string, bool>? customEqualityCheck = null)
@@ -21,7 +23,7 @@ public class TextCriterionHistory
         MaxItems = maxItems;
         _fileName = fileName;
         _customEqualityCheck = customEqualityCheck ?? ((a, b) => a == b);
-    }    
+    }
 
     public void Initialize()
     {

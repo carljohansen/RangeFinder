@@ -991,4 +991,19 @@ public partial class SearchTab : UserControl
     {
         _listIncrementalSearcher.SearchInGrid(e.KeyChar, grdResult, 1);
     }
+
+    private void cmbContainingText_TextChanged(object sender, EventArgs e)
+    {
+        var currentText = cmbContainingText.Text;
+        for (var i = 0; i < cmbContainingText.Items.Count; i++)
+        {
+            var listItem = cmbContainingText.Items[i]?.ToString();
+            if (listItem != null
+                && StringUtils.StringsDifferOnlyByCase(listItem, currentText))
+            {
+                cmbContainingText.Items.RemoveAt(i);
+                cmbContainingText.Items.Insert(i, currentText);
+            }
+        }
+    }
 }

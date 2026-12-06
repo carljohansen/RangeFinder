@@ -43,7 +43,11 @@ public static class CustomWordSelector
 
     private static bool IsBoundaryChar(char c, char originalChar)
     {
-        if (IsWordChar(originalChar))
+        if (char.IsWhiteSpace(originalChar))
+        {
+            return !char.IsWhiteSpace(c);
+        }
+        else if (IsWordChar(originalChar))
         {
             return IsNonWordChar(c) || char.IsWhiteSpace(c);
         }

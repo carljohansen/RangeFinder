@@ -7,7 +7,7 @@ public class TextCriterionHistoryCollection
     public readonly TextCriterionHistory BaseDirHistory = new DirectoryTextCriterionHistory(25, UserSearchRepository.BaseDirHistoryFileName);
     public readonly TextCriterionHistory ExclusionsHistory = new(15, UserSearchRepository.ExclusionsHistoryFileName);
     public readonly TextCriterionHistory InclusionsHistory = new(15, UserSearchRepository.InclusionsHistoryFileName);
-    public readonly TextCriterionHistory SearchTextHistory = new(25, UserSearchRepository.SearchTextHistoryFileName);
+    public readonly TextCriterionHistory SearchTextHistory = new(25, UserSearchRepository.SearchTextHistoryFileName, TextCriterionHistory.CaseInsensitiveEqualityCheck);
 
     private TextCriterionHistoryCollection()
     {
