@@ -127,9 +127,9 @@ public partial class SearchForm : Form
                     this.StartPosition = FormStartPosition.CenterScreen;
                 }
             }
-
-            ShowHideToolbar(Properties.Settings.Default.ShowingToolbar);
         }
+
+        ShowHideToolbar(Properties.Settings.Default.ShowingToolbar);
 
         TextCriterionHistoryCollection.Instance.EnsureRefreshed();
         TextFileDetectorRepository.EnsureUserCopyOfTextFileTypesExists();
