@@ -4,7 +4,7 @@
 
 namespace RangeFinder.Domain.TextSearch;
 
-public record FileLineTextMatch(string Line, int LineNumber, int StartPos, int Length, AtomicTextMatch Source) : IFileLineDisplay
+public record FileLineTextMatch(string Line, int LineNumber, int StartPos, int Length, int SourceIndex) : IFileLineDisplay
 {
     public bool HasMatches => true;
 

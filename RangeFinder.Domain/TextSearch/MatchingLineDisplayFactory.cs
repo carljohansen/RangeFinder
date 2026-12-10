@@ -15,7 +15,7 @@ public static class MatchingLineDisplayFactory
         var lineNumber = firstMatch.LineNumber;
         var lineText = firstMatch.Line;
 
-        var unelidedSegments = matchList.Select(m => new MatchSegmentDisplay(lineText.Substring(m.StartPos, m.Length), m.Source.Index + AtomicTextMatch.MatchHighlightColourIndexBase - 1)).ToList();
+        var unelidedSegments = matchList.Select(m => new MatchSegmentDisplay(lineText.Substring(m.StartPos, m.Length), m.SourceIndex + AtomicTextMatch.MatchHighlightColourIndexBase - 1)).ToList();
         var currentIndex = 0;
         var currentInsertionPoint = 1;
 

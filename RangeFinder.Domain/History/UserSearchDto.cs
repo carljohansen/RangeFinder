@@ -126,6 +126,21 @@ public class UserSearchDto : IEquatable<UserSearchDto>
         return result;
     }
 
+    public IReadOnlyCollection<RegexTextMatch> ParseRegexTextSearchPattern()
+    {
+        if (string.IsNullOrWhiteSpace(TextSearchPattern))
+        {
+            return [];
+        }
+       
+        var result = new List<RegexTextMatch>
+        {
+            new(TextSearchPattern, TextMatchingOptions.HasFlag(TextMatchingOptions.CaseSensitive) ? System.Text.RegularExpressions.RegexOptions.None : System.Text.RegularExpressions.RegexOptions.IgnoreCase, 1)
+        };
+
+        return result;
+    }
+
     public bool IsValidBaseDir()
     {
         return !string.IsNullOrWhiteSpace(BaseDirectoriesPattern)

@@ -13,6 +13,9 @@ public class FileSearch
     public IReadOnlyCollection<AtomicTextMatch> TextSearches => _textSearches;
     private readonly List<AtomicTextMatch> _textSearches = [];
 
+    public IReadOnlyCollection<RegexTextMatch> RegexSearches => _regexSearches;
+    private readonly List<RegexTextMatch> _regexSearches = [];
+
     public readonly DataTable DataTable;
 
     private readonly FileLocationRepository _fileLocationRepository;
@@ -37,13 +40,17 @@ public class FileSearch
     {
         SearchCriteria = search;
         _textSearches.Clear();
+        _regexSearches.Clear();
 
         _fileLocationRepository.Start(search.GetNormalizedBaseDirectory());
 
         if (search.HasTextSearch())
         {
-            var matchFragments = search.ParseTextSearchPattern();
-            _textSearches.AddRange(matchFragments);
+            //var matchFragments = search.ParseTextSearchPattern();
+            //_textSearches.AddRange(matchFragments);
+
+            var regexs = search.ParseRegexTextSearchPattern();
+            _regexSearches.AddRange(regexs);
         }
     }
 
@@ -230,7 +237,7 @@ public class FileSearch
         await foreach (var val in SearchFilesInternalAsync(directoryPath,
                                         includePatterns,
                                         excludePatterns,
-                                        new FileMatcher(directoryPath, TextSearches),
+                                        new FileMatcher(directoryPath, TextSearches, RegexSearches),
                                         cancellationToken))
         {
             yield return val;
@@ -450,7 +457,7 @@ public class FileSearch
 
     public void GetMatches(string filePath, TextFilePreviewMode mode, Action<PreviewLineGeneratedEventArgs> matchAction)
     {
-        if (TextSearches.Count == 0
+        if (TextSearches.Count + RegexSearches.Count == 0
             && mode == TextFilePreviewMode.MatchPreview)
         {
             return;
@@ -462,7 +469,7 @@ public class FileSearch
 
         try
         {
-            var matcher = new FileMatcher(null, TextSearches);
+            var matcher = new FileMatcher(null, TextSearches, RegexSearches);
             matcher.GetMatches(filePath, accumulatingMatchAction);
             accumulatingMatchAction(null); // Publish the last line.
         }

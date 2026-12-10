@@ -36,7 +36,7 @@ public record FileLineTextMultiMatch(List<FileLineTextMatch> Matches) : IFileLin
             }
             lastSegmentEndPos = match.StartPos + match.Length;
             var matchText = Line[match.StartPos..lastSegmentEndPos];
-            result.Add(new MatchSegmentDisplay(matchText, match.Source.Index + AtomicTextMatch.MatchHighlightColourIndexBase - 1));
+            result.Add(new MatchSegmentDisplay(matchText, match.SourceIndex + AtomicTextMatch.MatchHighlightColourIndexBase - 1));
         }
 
         var lastMatch = Matches[^1];

@@ -8,7 +8,7 @@ public class FileLineTextMatchTests
     public void SplitsIntoSegmentsCorrectly()
     {
         var line = "This is a sample line with the word hello.";
-        var match = new FileLineTextMatch(line, 1, 10, 6, new AtomicTextMatch("sample", TextMatchingOptions.None, false, 0)); // "sample" starts at index 10 and has length 6
+        var match = new FileLineTextMatch(line, 1, 10, 6, 0); // "sample" starts at index 10 and has length 6
         var segments = match.GetSegments();
         Assert.Equal(3, segments.Length);
         Assert.Equal("This is a ", segments[0].SegmentText);

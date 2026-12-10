@@ -1,6 +1,13 @@
 ﻿namespace RangeFinder.Domain.TextSearch;
 
-public class LineTextMatcher(AtomicTextMatch TextMatch)
+public interface ILineTextMatcher
+{
+    bool IsExclusion { get; }
+    bool HasMatchOnLine(string line);
+    IFileLineDisplay? GetMatch(string? line, int lineNumber);
+}
+
+public class LineTextMatcher(AtomicTextMatch TextMatch) : ILineTextMatcher
 {
     // TODO: Put this behind an interface ILineTextMatcher that exposes HasMatchOnLine and GetMatch and IsExclusion.
     // Then a new impl: SameLineTextMatcher, where GetMatch returns a FileLineTextMultiMatch
@@ -25,7 +32,7 @@ public class LineTextMatcher(AtomicTextMatch TextMatch)
         int startPos = TextMatch.FindInLine(line);
         if (startPos >= 0)
         {
-            return new FileLineTextMatch(line, lineNumber, startPos, TextMatch.Length, TextMatch);
+            return new FileLineTextMatch(line, lineNumber, startPos, TextMatch.Length, TextMatch.Index);
         }
         else
         {
