@@ -94,7 +94,6 @@ public partial class SearchTab
             TextSearchPattern = query,
             TextMatchingOptions = options,
             BaseDirectoriesPattern = cmbRootDir.Text,
-            EnableFileExclusion = chkEnableExclusions.Checked,
             FilterByModifiedDate = chkFilterByDate.Checked,
             ObjectsToInclude = cmbObjectsToInclude.SelectedIndex switch
             {
@@ -137,7 +136,6 @@ public partial class SearchTab
         cmbContainingText.Text = dto.TextSearchPattern ?? "";
         cmbContainingText.SelectionLength = 0;
         cmbRootDir.Text = dto.BaseDirectoriesPattern ?? "";
-        chkEnableExclusions.Checked = dto.EnableFileExclusion;
         cmbObjectsToInclude.SelectedIndex = dto.ObjectsToInclude switch
         {
             ObjectSearchInclusion.Files => 0,
@@ -429,7 +427,6 @@ public partial class SearchTab
 
         cmbExceptFilePattern.Width = this.Width - (_cmbExcludeFixedLeft + _cmbExcludeFixedRight);
         cmbExceptFilePattern.Left = _cmbExcludeFixedLeft;
-        chkEnableExclusions.Left = this.Width - (_chkEnableFixedRight + chkEnableExclusions.Width);
         cmbContainingText.Width = this.Width - (_cmbContainingTextFixedLeft + _cmbContainingTextFixedRight);
         cmbContainingText.Left = _cmbContainingTextFixedLeft;
         chkMatchCase.Left = this.Width - (_chkMatchCaseFixedRight + chkMatchCase.Width);
@@ -444,7 +441,6 @@ public partial class SearchTab
             var thisWidth = this.Width;
             _cmbExcludeFixedLeft = cmbExceptFilePattern.Left;
             _cmbExcludeFixedRight = thisWidth - (cmbExceptFilePattern.Right);
-            _chkEnableFixedRight = thisWidth - (chkEnableExclusions.Right);
             _cmbContainingTextFixedLeft = cmbContainingText.Left;
             _cmbContainingTextFixedRight = thisWidth - (cmbContainingText.Right);
             _chkMatchCaseFixedRight = thisWidth - (chkMatchCase.Right);
@@ -563,13 +559,11 @@ public partial class SearchTab
         protected override void NewTabApplier(string value, UserTabState newTabState)
         {
             newTabState.SearchDto.RawExcludeFilesPattern = value;
-            newTabState.SearchDto.EnableFileExclusion = true;
         }
 
         protected override void CurrentTabApplier(string value)
         {
             SearchTab.cmbExceptFilePattern.Text = value;
-            SearchTab.chkEnableExclusions.Checked = true;
         }
     }
 

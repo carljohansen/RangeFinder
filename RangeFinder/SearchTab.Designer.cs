@@ -80,7 +80,6 @@ namespace RangeFinder
             mnuTextMatchLineCopy = new ToolStripMenuItem();
             label4 = new Label();
             cmbExceptFilePattern = new ComboBox();
-            chkEnableExclusions = new CheckBox();
             btnCancelSearch = new Button();
             chkFilterByDate = new CheckBox();
             txtDateFilterAmount = new TextBox();
@@ -536,22 +535,9 @@ namespace RangeFinder
             cmbExceptFilePattern.Location = new Point(109, 36);
             cmbExceptFilePattern.Margin = new Padding(3, 2, 3, 2);
             cmbExceptFilePattern.Name = "cmbExceptFilePattern";
-            cmbExceptFilePattern.Size = new Size(676, 23);
+            cmbExceptFilePattern.Size = new Size(638, 23);
             cmbExceptFilePattern.TabIndex = 3;
             cmbExceptFilePattern.Enter += txtExceptFilePattern_Enter;
-            // 
-            // chkEnableExclusions
-            // 
-            chkEnableExclusions.Anchor = AnchorStyles.Top;
-            chkEnableExclusions.AutoSize = true;
-            chkEnableExclusions.Location = new Point(789, 38);
-            chkEnableExclusions.Margin = new Padding(3, 2, 3, 2);
-            chkEnableExclusions.Name = "chkEnableExclusions";
-            chkEnableExclusions.Size = new Size(61, 19);
-            chkEnableExclusions.TabIndex = 15;
-            chkEnableExclusions.Text = "E&nable";
-            chkEnableExclusions.UseVisualStyleBackColor = true;
-            chkEnableExclusions.CheckedChanged += chkEnableExclusions_CheckedChanged;
             // 
             // btnCancelSearch
             // 
@@ -721,7 +707,6 @@ namespace RangeFinder
             Controls.Add(txtDateFilterAmount);
             Controls.Add(chkFilterByDate);
             Controls.Add(btnCancelSearch);
-            Controls.Add(chkEnableExclusions);
             Controls.Add(label4);
             Controls.Add(spltResultPanel);
             Controls.Add(label3);
@@ -772,7 +757,6 @@ namespace RangeFinder
         private Label label4;
         private ComboBox cmbExceptFilePattern;
         private ToolStripMenuItem mnuShowInExplorer;
-        private CheckBox chkEnableExclusions;
         private ToolStripMenuItem mnuOpenWithTextEditor;
         private ToolStripMenuItem mnuOpenFile;
         private Button btnCancelSearch;

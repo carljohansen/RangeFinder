@@ -155,8 +155,8 @@ public class FileSearch
                                             ? PathCollectionOptions.None
                                             : PathCollectionOptions.AddGeneralWildcardIfBlank;
 
-        var searchPatternCollection = PathCollection.Create(searchDto.RawIncludeFilesPattern, optionsForSearchPattern);
-        var excludeSearchPatternCollection = PathCollection.Create(searchDto.GetExcludeFilesPattern(), PathCollectionOptions.None);
+        var searchPatternCollection = PathCollection.Create(searchDto.RawIncludeFilesPattern ?? "", optionsForSearchPattern);
+        var excludeSearchPatternCollection = PathCollection.Create(searchDto.RawExcludeFilesPattern ?? "", PathCollectionOptions.None);
         if (inaccessibleFolderExclusions != null)
         {
             excludeSearchPatternCollection.AddRange(inaccessibleFolderExclusions);

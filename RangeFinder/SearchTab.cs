@@ -47,7 +47,7 @@ public partial class SearchTab : UserControl
 
     private bool _anchorByHandInitialized = false;
     private bool _readyToInitializeAnchorByHand = false;
-    private int _cmbExcludeFixedLeft, _cmbExcludeFixedRight, _chkEnableFixedRight;
+    private int _cmbExcludeFixedLeft, _cmbExcludeFixedRight;
     private int _cmbContainingTextFixedLeft, _cmbContainingTextFixedRight;
     private int _chkMatchCaseFixedRight;
     private CancellationTokenSource? _searchCancellationTokenSource;
@@ -165,10 +165,7 @@ public partial class SearchTab : UserControl
         TextCriterionHistoryCollection.Instance.BaseDirHistory.AddItem(searchDto.BaseDirectoriesPattern);
         TextCriterionHistoryCollection.Instance.InclusionsHistory.AddItem(searchDto.RawIncludeFilesPattern);
         TextCriterionHistoryCollection.Instance.SearchTextHistory.AddItem(searchDto.TextSearchPattern);
-        if (searchDto.EnableFileExclusion)
-        {
-            TextCriterionHistoryCollection.Instance.ExclusionsHistory.AddItem(searchDto.RawExcludeFilesPattern);
-        }
+        TextCriterionHistoryCollection.Instance.ExclusionsHistory.AddItem(searchDto.RawExcludeFilesPattern);
 
         PopulateHistoryDropdowns();
 
@@ -357,7 +354,6 @@ public partial class SearchTab : UserControl
         if (exclusionsPlusNew != null)
         {
             cmbExceptFilePattern.Text = exclusionsPlusNew;
-            chkEnableExclusions.Checked = true;
         }
     }
 
@@ -601,17 +597,7 @@ public partial class SearchTab : UserControl
             textBox.SelectAll();
         }
     }
-
-    private void chkEnableExclusions_CheckedChanged(object sender, EventArgs e)
-    {
-        EnableDisableExclusions();
-    }
-
-    private void EnableDisableExclusions()
-    {
-        cmbExceptFilePattern.Enabled = chkEnableExclusions.Checked;
-    }
-
+    
     private void EnableDisableDateFiltering()
     {
         var isEnabled = chkFilterByDate.Checked;
@@ -623,7 +609,6 @@ public partial class SearchTab : UserControl
     private void EnableDisableControls()
     {
         EnableDisableDateFiltering();
-        EnableDisableExclusions();
     }
 
     private void btnCancelSearch_Click(object sender, EventArgs e)
@@ -666,8 +651,6 @@ public partial class SearchTab : UserControl
 
         if (keyData == (Keys.Alt | Keys.X))
         {
-            cmbExceptFilePattern.Enabled = true;
-            chkEnableExclusions.Checked = true;
             cmbExceptFilePattern.Focus();
             return true;
         }

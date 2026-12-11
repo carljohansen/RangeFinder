@@ -31,11 +31,6 @@ public class UserSearchDto : IEquatable<UserSearchDto>
 
     public required string? RawExcludeFilesPattern { get; set; }
 
-    public string GetExcludeFilesPattern()
-    {
-        return EnableFileExclusion ? RawExcludeFilesPattern ?? "" : "";
-    }
-
     public int Id { get; set; }
 
     public string? TextSearchPattern { get; set; }
@@ -45,8 +40,6 @@ public class UserSearchDto : IEquatable<UserSearchDto>
     public required string BaseDirectoriesPattern { get; set; }
 
     public string GetNormalizedBaseDirectory() => NormalizeDirectoryName(BaseDirectoriesPattern);
-
-    public bool EnableFileExclusion { get; set; }
 
     public bool FilterByModifiedDate { get; set; }
 
@@ -164,7 +157,6 @@ public class UserSearchDto : IEquatable<UserSearchDto>
         BaseDirectoriesPattern = "",
         RawIncludeFilesPattern = "",
         RawExcludeFilesPattern = "",
-        EnableFileExclusion = false,
         ObjectsToInclude = ObjectSearchInclusion.Files,
         FilterByModifiedDate = false
     };
@@ -279,7 +271,6 @@ public class UserSearchDto : IEquatable<UserSearchDto>
         return BaseDirectoriesPattern == other.BaseDirectoriesPattern
                && RawIncludeFilesPattern == other.RawIncludeFilesPattern
                && RawExcludeFilesPattern == other.RawExcludeFilesPattern
-               && EnableFileExclusion == other.EnableFileExclusion
                && ObjectsToInclude == other.ObjectsToInclude
                && FilterByModifiedDate == other.FilterByModifiedDate
                && ModifiedInLastQuantity == other.ModifiedInLastQuantity
