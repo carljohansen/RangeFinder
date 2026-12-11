@@ -228,6 +228,37 @@ public class ZipExpander
             Directory.CreateDirectory(destDir);
         }
 
-        await entry.ExtractToFileAsync(destinationPath, overwrite: false, cancellationToken);
+        try
+        {
+            await entry.ExtractToFileAsync(destinationPath, overwrite: false, cancellationToken);
+        }
+        catch (IOException)
+        {
+            if (TryGetDedupedDestination(destinationPath, out var dedupedName))
+            {
+                await entry.ExtractToFileAsync(dedupedName, overwrite: false, cancellationToken);
+            }
+        }
+    }
+
+    private static bool TryGetDedupedDestination(string destinationPath, out string dedupedName)
+    {
+        if (!File.Exists(destinationPath))
+        {
+            // This is not a dedupe situation.
+            dedupedName = "";
+            return false;
+        }
+
+        var shortName = Path.GetFileNameWithoutExtension(destinationPath);
+        dedupedName = ChangeFileName(destinationPath, shortName + " (deduped)");
+        return true;
+    }
+
+    private static string ChangeFileName(string filePath, string newShortName)
+    {
+        var dir = Path.GetDirectoryName(filePath);
+        var ext = Path.GetExtension(filePath);
+        return Path.Join(dir, newShortName + ext);
     }
 }

@@ -4,12 +4,20 @@ public class FileMatcher
 {
     private readonly string? baseDirectory;
 
-    public FileMatcher(string? BaseDirectory, IEnumerable<AtomicTextMatch> atomicTextMatches, IEnumerable<RegexTextMatch> regexTextMatches)
+    public FileMatcher(string? BaseDirectory, IEnumerable<AtomicTextMatch> atomicTextMatches)
     {
         baseDirectory = BaseDirectory;
-        Matchers = [.. atomicTextMatches.Select(atm => new LineTextMatcher(atm)), .. regexTextMatches.Select(rtm => new LineTextRegexMatcher(rtm))];
+        Matchers = [.. atomicTextMatches.Select(atm => new LineTextMatcher(atm))];
         NumExclusiveChecks = Matchers.Count(m => m.IsExclusion);
         NumInclusiveChecks = Matchers.Length - NumExclusiveChecks;
+    }
+
+    public FileMatcher(string? BaseDirectory, RegexTextMatch regexTextMatch)
+    {
+        baseDirectory = BaseDirectory;
+        Matchers = [new LineTextRegexMatcher(regexTextMatch)];
+        NumExclusiveChecks = 0;
+        NumInclusiveChecks = 1;
     }
 
     public bool HasTextChecks => Matchers.Length > 0;

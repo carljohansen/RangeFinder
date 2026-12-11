@@ -13,8 +13,8 @@ public class FileSearch
     public IReadOnlyCollection<AtomicTextMatch> TextSearches => _textSearches;
     private readonly List<AtomicTextMatch> _textSearches = [];
 
-    public IReadOnlyCollection<RegexTextMatch> RegexSearches => _regexSearches;
-    private readonly List<RegexTextMatch> _regexSearches = [];
+    public RegexTextMatch? RegexSearch => _regexSearch;
+    private RegexTextMatch? _regexSearch = null;
 
     public readonly DataTable DataTable;
 
@@ -40,7 +40,7 @@ public class FileSearch
     {
         SearchCriteria = search;
         _textSearches.Clear();
-        _regexSearches.Clear();
+        _regexSearch = null;
 
         _fileLocationRepository.Start(search.GetNormalizedBaseDirectory());
 
@@ -50,7 +50,7 @@ public class FileSearch
             //_textSearches.AddRange(matchFragments);
 
             var regexs = search.ParseRegexTextSearchPattern();
-            _regexSearches.AddRange(regexs);
+            _regexSearch = regexs.FirstOrDefault();
         }
     }
 
@@ -234,10 +234,14 @@ public class FileSearch
             throw new ArgumentException("Invalid directory path.", nameof(directoryPath));
         }
 
+        FileMatcher fileMatcher = RegexSearch != null
+                                    ? new FileMatcher(directoryPath, RegexSearch)
+                                    : new FileMatcher(directoryPath, TextSearches);
+
         await foreach (var val in SearchFilesInternalAsync(directoryPath,
                                         includePatterns,
                                         excludePatterns,
-                                        new FileMatcher(directoryPath, TextSearches, RegexSearches),
+                                        fileMatcher,
                                         cancellationToken))
         {
             yield return val;
@@ -457,7 +461,8 @@ public class FileSearch
 
     public void GetMatches(string filePath, TextFilePreviewMode mode, Action<PreviewLineGeneratedEventArgs> matchAction)
     {
-        if (TextSearches.Count + RegexSearches.Count == 0
+        if (TextSearches.Count == 0
+            && RegexSearch == null
             && mode == TextFilePreviewMode.MatchPreview)
         {
             return;
@@ -469,7 +474,9 @@ public class FileSearch
 
         try
         {
-            var matcher = new FileMatcher(null, TextSearches, RegexSearches);
+            var matcher = RegexSearch != null
+                            ? new FileMatcher(null, RegexSearch)
+                            : new FileMatcher(null, TextSearches);
             matcher.GetMatches(filePath, accumulatingMatchAction);
             accumulatingMatchAction(null); // Publish the last line.
         }
@@ -525,7 +532,15 @@ public class FileSearch
             }
         }
 
-        if (singleMatchEvent!.FileLineDisplay is not FileLineTextMatch currentEventFileLineTextMatch)
+        if (singleMatchEvent!.FileLineDisplay is FileLineTextMultiMatch currentEventFileLineTextMultiMatch)
+        {
+            // This comes from a regex match.  Time to elide.
+            var regexMatch = MatchingLineDisplayFactory.Create(currentEventFileLineTextMultiMatch);
+            forwardToAction(new(regexMatch));
+            return; // A line with a regex match will never have multiple matches on the same line, so we can return here.
+        }
+
+        if (singleMatchEvent.FileLineDisplay is not FileLineTextMatch currentEventFileLineTextMatch)
         {
             // Context line, not a match.
             forwardToAction(singleMatchEvent);

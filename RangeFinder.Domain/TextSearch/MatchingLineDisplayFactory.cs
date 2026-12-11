@@ -41,7 +41,14 @@ public static class MatchingLineDisplayFactory
             currentIndex++;
         }
 
+        MatchingLineDisplayElider.ElideSegments(unelidedSegments);
+
         var unelidedResult = new MatchingLineDisplay(lineText, lineNumber, [.. unelidedSegments]);
         return MatchingLineDisplayElider.Elide(unelidedResult, 200, true);
+    }
+
+    public static MatchingLineDisplay Create(FileLineTextMultiMatch multiMatch)
+    {
+        return Create(multiMatch.Matches);
     }
 }

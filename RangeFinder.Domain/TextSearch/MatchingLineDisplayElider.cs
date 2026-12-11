@@ -122,6 +122,26 @@ public static class MatchingLineDisplayElider
         var rhsSize = s.Length - lhsSize - numCharsToRemove;
         return s[..lhsSize] + EliderConstants.Ellipsis + s[^rhsSize..];
     }
+
+    internal static void ElideSegments(List<MatchSegmentDisplay> unelidedSegments)
+    {
+        if (unelidedSegments.Count == 0)
+        {
+            return;
+        }
+
+        var firstSegment = unelidedSegments[0];
+        if (!firstSegment.IsInterMatchText)
+        {
+            return;
+        }
+
+        const int maxLineIntroLength = 50;
+        if (firstSegment.SegmentText.Length > maxLineIntroLength)
+        {
+            unelidedSegments[0] = firstSegment with { SegmentText = ElideString(firstSegment.SegmentText, firstSegment.SegmentText.Length - maxLineIntroLength, ElidingAction.ElideStart) };
+        }
+    }
 }
 
 internal enum ElidingAction
