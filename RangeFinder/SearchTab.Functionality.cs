@@ -151,6 +151,7 @@ public partial class SearchTab
         chkMatchCase.Checked = dto.TextMatchingOptions.HasFlag(TextMatchingOptions.CaseSensitive);
         chkMatchWholeWord.Checked = dto.TextMatchingOptions.HasFlag(TextMatchingOptions.WholeWord);
         chkRegex.Checked = dto.TextMatchingOptions.HasFlag(TextMatchingOptions.RegularExpression);
+        SetCheckBoxStates();
         chkFilterByDate.Checked = dto.FilterByModifiedDate;
         txtDateFilterAmount.Text = dto.ModifiedInLastQuantity?.ToString() ?? "";
         if (!string.IsNullOrEmpty(dto.ModifiedInLastQuantityType))

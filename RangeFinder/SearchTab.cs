@@ -597,7 +597,7 @@ public partial class SearchTab : UserControl
             textBox.SelectAll();
         }
     }
-    
+
     private void EnableDisableDateFiltering()
     {
         var isEnabled = chkFilterByDate.Checked;
@@ -988,5 +988,21 @@ public partial class SearchTab : UserControl
                 cmbContainingText.Items.Insert(i, currentText);
             }
         }
+    }
+
+    private void chkRegex_CheckedChanged(object sender, EventArgs e)
+    {
+        SetCheckBoxStates();
+    }
+
+    private void chkMatchWholeWord_CheckedChanged(object sender, EventArgs e)
+    {
+        SetCheckBoxStates();
+    }
+
+    private void SetCheckBoxStates()
+    {
+        chkMatchWholeWord.Enabled = !(chkRegex.Checked && chkRegex.Enabled);
+        chkRegex.Enabled = !(chkMatchWholeWord.Checked && chkMatchWholeWord.Enabled);
     }
 }

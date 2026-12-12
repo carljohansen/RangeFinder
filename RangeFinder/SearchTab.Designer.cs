@@ -334,6 +334,7 @@ namespace RangeFinder
             chkMatchWholeWord.TabIndex = 14;
             chkMatchWholeWord.Text = "Whole &Word";
             chkMatchWholeWord.UseVisualStyleBackColor = true;
+            chkMatchWholeWord.CheckedChanged += chkMatchWholeWord_CheckedChanged;
             // 
             // label1
             // 
@@ -705,6 +706,7 @@ namespace RangeFinder
             chkRegex.TabIndex = 107;
             chkRegex.Text = "&Regular Exp";
             chkRegex.UseVisualStyleBackColor = true;
+            chkRegex.CheckedChanged += chkRegex_CheckedChanged;
             // 
             // SearchTab
             // 
