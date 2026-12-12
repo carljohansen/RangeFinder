@@ -97,6 +97,7 @@ namespace RangeFinder
             txtSearchStats = new TextBox();
             cmbObjectsToInclude = new ComboBox();
             lblInclude = new Label();
+            chkRegex = new CheckBox();
             mnuFileItemContext.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)spltResultPanel).BeginInit();
             spltResultPanel.Panel1.SuspendLayout();
@@ -314,7 +315,7 @@ namespace RangeFinder
             // 
             chkMatchCase.Anchor = AnchorStyles.Top;
             chkMatchCase.AutoSize = true;
-            chkMatchCase.Location = new Point(757, 64);
+            chkMatchCase.Location = new Point(757, 68);
             chkMatchCase.Margin = new Padding(3, 2, 3, 2);
             chkMatchCase.Name = "chkMatchCase";
             chkMatchCase.Size = new Size(88, 19);
@@ -326,7 +327,7 @@ namespace RangeFinder
             // 
             chkMatchWholeWord.Anchor = AnchorStyles.Top;
             chkMatchWholeWord.AutoSize = true;
-            chkMatchWholeWord.Location = new Point(757, 84);
+            chkMatchWholeWord.Location = new Point(757, 91);
             chkMatchWholeWord.Margin = new Padding(3, 2, 3, 2);
             chkMatchWholeWord.Name = "chkMatchWholeWord";
             chkMatchWholeWord.Size = new Size(92, 19);
@@ -693,10 +694,23 @@ namespace RangeFinder
             lblInclude.TabIndex = 11;
             lblInclude.Text = "Inclu&de:";
             // 
+            // chkRegex
+            // 
+            chkRegex.Anchor = AnchorStyles.Top;
+            chkRegex.AutoSize = true;
+            chkRegex.Location = new Point(757, 45);
+            chkRegex.Margin = new Padding(3, 2, 3, 2);
+            chkRegex.Name = "chkRegex";
+            chkRegex.Size = new Size(87, 19);
+            chkRegex.TabIndex = 107;
+            chkRegex.Text = "&Regular Exp";
+            chkRegex.UseVisualStyleBackColor = true;
+            // 
             // SearchTab
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
+            Controls.Add(chkRegex);
             Controls.Add(lblInclude);
             Controls.Add(cmbObjectsToInclude);
             Controls.Add(pnlSearchStats);
@@ -805,5 +819,6 @@ namespace RangeFinder
         private TextBox txtSearchStats;
         private ComboBox cmbObjectsToInclude;
         private Label lblInclude;
+        private CheckBox chkRegex;
     }
 }

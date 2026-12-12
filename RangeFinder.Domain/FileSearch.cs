@@ -46,11 +46,16 @@ public class FileSearch
 
         if (search.HasTextSearch())
         {
-            //var matchFragments = search.ParseTextSearchPattern();
-            //_textSearches.AddRange(matchFragments);
-
-            var regexs = search.ParseRegexTextSearchPattern();
-            _regexSearch = regexs.FirstOrDefault();
+            if (search.TextMatchingOptions.HasFlag(TextMatchingOptions.RegularExpression))
+            {
+                var regexs = search.ParseRegexTextSearchPattern();
+                _regexSearch = regexs.FirstOrDefault();
+            }
+            else
+            {
+                var matchFragments = search.ParseTextSearchPattern();
+                _textSearches.AddRange(matchFragments);
+            }
         }
     }
 

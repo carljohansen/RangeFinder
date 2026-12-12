@@ -70,12 +70,17 @@ public partial class SearchTab
         var query = cmbContainingText.Text;
         var doMatchCase = chkMatchCase.Checked;
         var doMatchWholeWord = chkMatchWholeWord.Checked;
+        var doRegex = chkRegex.Checked;
         var options = TextMatchingOptions.None;
         if (doMatchCase)
         {
             options |= TextMatchingOptions.CaseSensitive;
         }
-        if (doMatchWholeWord)
+        if (doRegex)
+        {
+            options |= TextMatchingOptions.RegularExpression;
+        }
+        else if (doMatchWholeWord)
         {
             options |= TextMatchingOptions.WholeWord;
         }
@@ -145,6 +150,7 @@ public partial class SearchTab
         };
         chkMatchCase.Checked = dto.TextMatchingOptions.HasFlag(TextMatchingOptions.CaseSensitive);
         chkMatchWholeWord.Checked = dto.TextMatchingOptions.HasFlag(TextMatchingOptions.WholeWord);
+        chkRegex.Checked = dto.TextMatchingOptions.HasFlag(TextMatchingOptions.RegularExpression);
         chkFilterByDate.Checked = dto.FilterByModifiedDate;
         txtDateFilterAmount.Text = dto.ModifiedInLastQuantity?.ToString() ?? "";
         if (!string.IsNullOrEmpty(dto.ModifiedInLastQuantityType))
@@ -431,6 +437,7 @@ public partial class SearchTab
         cmbContainingText.Left = _cmbContainingTextFixedLeft;
         chkMatchCase.Left = this.Width - (_chkMatchCaseFixedRight + chkMatchCase.Width);
         chkMatchWholeWord.Left = chkMatchCase.Left;
+        chkRegex.Left = chkMatchCase.Left;
     }
 
     private void EnsureAnchorByHandInitialized()
