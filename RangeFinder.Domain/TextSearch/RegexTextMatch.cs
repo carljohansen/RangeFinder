@@ -10,7 +10,7 @@ public class RegexTextMatch
 
     public RegexTextMatch(string regexPattern, RegexOptions options, int index)
     {
-        regex = new Regex(regexPattern, options | RegexOptions.Compiled);
+        regex = new Regex(regexPattern, options | RegexOptions.Compiled, TimeSpan.FromMilliseconds(500));
         Index = index;
     }
 
