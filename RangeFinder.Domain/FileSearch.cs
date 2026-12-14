@@ -10,13 +10,9 @@ namespace RangeFinder.Domain;
 
 public class FileSearch
 {
-    public IReadOnlyCollection<AtomicTextMatch> TextSearches => _textSearches;
-    private readonly List<AtomicTextMatch> _textSearches = [];
-
-    public RegexTextMatch? RegexSearch => _regexSearch;
-    private RegexTextMatch? _regexSearch = null;
-
     public readonly DataTable DataTable;
+
+    public UserSearchCriteria? SearchCriteria { get; private set; } = null;
 
     private readonly FileLocationRepository _fileLocationRepository;
 
@@ -27,36 +23,11 @@ public class FileSearch
 
     private int? _rawFileCount = null;
 
-    public UserSearchDto? SearchCriteria { get; private set; }
-
     public FileSearch(DataTable dataTable, int locationDisplayLength, IProgress<SearchProgressReportArgs>? progressCallback)
     {
         DataTable = dataTable;
         _fileLocationRepository = new(locationDisplayLength);
         _progressCallback = progressCallback;
-    }
-
-    public void SetSearch(UserSearchDto search)
-    {
-        SearchCriteria = search;
-        _textSearches.Clear();
-        _regexSearch = null;
-
-        _fileLocationRepository.Start(search.GetNormalizedBaseDirectory());
-
-        if (search.HasTextSearch())
-        {
-            if (search.TextMatchingOptions.HasFlag(TextMatchingOptions.RegularExpression))
-            {
-                var regexs = search.ParseRegexTextSearchPattern();
-                _regexSearch = regexs.FirstOrDefault();
-            }
-            else
-            {
-                var matchFragments = search.ParseTextSearchPattern();
-                _textSearches.AddRange(matchFragments);
-            }
-        }
     }
 
     private const int LocationDataTableColumnIndex = 3;
@@ -82,16 +53,18 @@ public class FileSearch
 
     public void Reset()
     {
-        _textSearches.Clear();
         _currentStatusReportedDirectory = null;
         _currentStatusReportingPath = null;
     }
 
-    public async Task<SearchOutcome> SearchAndPopulateTableAsync(UserSearchDto searchDto, CancellationToken cancellationToken)
+    public async Task<SearchOutcome> SearchAndPopulateTableAsync(UserSearchCriteria searchCriteria, CancellationToken cancellationToken)
     {
+        SearchCriteria = searchCriteria;
+        _fileLocationRepository.Start(searchCriteria.UserSearchDto.GetNormalizedBaseDirectory());
+
         var timer = Stopwatch.StartNew();
 
-        var searchCompletionStatus = await OptimisticSearch(searchDto, cancellationToken);
+        var searchCompletionStatus = await OptimisticSearch(searchCriteria, cancellationToken);
 
         if (searchCompletionStatus == FileSearchStatus.UnauthorizedEx)
         {
@@ -109,13 +82,13 @@ public class FileSearch
 
         string finalMessage = wasCancelled ? "Cancelled" : "Done";
 
-        return new SearchOutcome(finalMessage, numMatches, searchDto.IncludeFolders, timer.Elapsed, finalState);
+        return new SearchOutcome(finalMessage, numMatches, searchCriteria.UserSearchDto.IncludeFolders, timer.Elapsed, finalState);
     }
 
-    private async Task<FileSearchStatus> OptimisticSearch(UserSearchDto searchDto,
+    private async Task<FileSearchStatus> OptimisticSearch(UserSearchCriteria searchCriteria,
                                                           CancellationToken cancellationToken)
     {
-        var directoryPath = searchDto.GetNormalizedBaseDirectory();
+        var directoryPath = searchCriteria.UserSearchDto.GetNormalizedBaseDirectory();
         if (string.IsNullOrWhiteSpace(directoryPath)
             || !Path.IsPathFullyQualified(directoryPath)
             || !Directory.Exists(directoryPath))
@@ -130,7 +103,7 @@ public class FileSearch
             inaccessibleFolderExclusions = DirectoryEnumerator.Instance.GetInaccessibleSubdirectories(directoryPath, cancellationToken);
         }
 
-        var firstSearchStatus = await SearchAndPopulateTableAsyncInternal(searchDto, inaccessibleFolderExclusions, cancellationToken);
+        var firstSearchStatus = await SearchAndPopulateTableAsyncInternal(searchCriteria, inaccessibleFolderExclusions, cancellationToken);
         if (firstSearchStatus != FileSearchStatus.UnauthorizedEx)
         {
             return firstSearchStatus;
@@ -145,23 +118,23 @@ public class FileSearch
             return FileSearchStatus.Cancelled;
         }
 
-        var secondSearchStatus = await SearchAndPopulateTableAsyncInternal(searchDto, inaccessibleFolderExclusions, cancellationToken);
+        var secondSearchStatus = await SearchAndPopulateTableAsyncInternal(searchCriteria, inaccessibleFolderExclusions, cancellationToken);
         return secondSearchStatus;
     }
 
-    private async Task<FileSearchStatus> SearchAndPopulateTableAsyncInternal(UserSearchDto searchDto,
+    private async Task<FileSearchStatus> SearchAndPopulateTableAsyncInternal(UserSearchCriteria searchCriteria,
                                                                             List<string>? inaccessibleFolderExclusions,
                                                                             CancellationToken cancellationToken)
     {
         var options = new FileSearchOptions { AutomaticTextSearchFileFiltering = true };
 
-        var optionsForSearchPattern = (searchDto.HasTextSearch()
+        var optionsForSearchPattern = (searchCriteria.UserSearchDto.HasTextSearch()
                                        && options.AutomaticTextSearchFileFiltering)
                                             ? PathCollectionOptions.None
                                             : PathCollectionOptions.AddGeneralWildcardIfBlank;
 
-        var searchPatternCollection = PathCollection.Create(searchDto.RawIncludeFilesPattern ?? "", optionsForSearchPattern);
-        var excludeSearchPatternCollection = PathCollection.Create(searchDto.RawExcludeFilesPattern ?? "", PathCollectionOptions.None);
+        var searchPatternCollection = PathCollection.Create(searchCriteria.UserSearchDto.RawIncludeFilesPattern ?? "", optionsForSearchPattern);
+        var excludeSearchPatternCollection = PathCollection.Create(searchCriteria.UserSearchDto.RawExcludeFilesPattern ?? "", PathCollectionOptions.None);
         if (inaccessibleFolderExclusions != null)
         {
             excludeSearchPatternCollection.AddRange(inaccessibleFolderExclusions);
@@ -170,15 +143,13 @@ public class FileSearch
         Reset();
         DataTable.Clear();
 
-        SetSearch(searchDto);
-
         var wasCancelled = false;
 
-        if (searchDto.IncludeFolders)
+        if (searchCriteria.UserSearchDto.IncludeFolders)
         {
             _progressCallback?.Report(new SearchProgressReportArgs { StatusMessage = "Building directory list", ProgressPercentage = -1 });
 
-            var unfilteredFolderList = await Task.Run(() => DirectorySearch.GetAllSubdirectories(searchDto.GetNormalizedBaseDirectory(), cancellationToken));
+            var unfilteredFolderList = await Task.Run(() => DirectorySearch.GetAllSubdirectories(searchCriteria.UserSearchDto.GetNormalizedBaseDirectory(), cancellationToken));
             if (cancellationToken.IsCancellationRequested)
             {
                 return FileSearchStatus.Cancelled;
@@ -187,16 +158,16 @@ public class FileSearch
             var filteredFolderList = FileSearcher.FilterFolderPaths(unfilteredFolderList.DirectoryNames, searchPatternCollection, excludeSearchPatternCollection);
             foreach (var matchingDir in filteredFolderList.Files)
             {
-                var folderDisplay = FileDisplay.CreateFolder(matchingDir.Path, searchDto.GetNormalizedBaseDirectory(), _fileLocationRepository);
+                var folderDisplay = FileDisplay.CreateFolder(matchingDir.Path, searchCriteria.UserSearchDto.GetNormalizedBaseDirectory(), _fileLocationRepository);
                 folderDisplay.AddToDataTable(DataTable);
             }
         }
 
-        if (searchDto.IncludeFiles)
+        if (searchCriteria.UserSearchDto.IncludeFiles)
         {
             try
             {
-                await foreach (var item in SearchFilesAsync(searchDto.GetNormalizedBaseDirectory(),
+                await foreach (var item in SearchFilesAsync(searchCriteria,
                                                                             searchPatternCollection,
                                                                             excludeSearchPatternCollection,
                                                                             cancellationToken))
@@ -229,19 +200,18 @@ public class FileSearch
         return wasCancelled ? FileSearchStatus.Cancelled : FileSearchStatus.Completed;
     }
 
-    public async IAsyncEnumerable<FileDisplay> SearchFilesAsync(string directoryPath,
+    public async IAsyncEnumerable<FileDisplay> SearchFilesAsync(UserSearchCriteria userSearchCriteria,
                                                             PathCollection includePatterns,
                                                             PathCollection excludePatterns,
                                                             [EnumeratorCancellation] CancellationToken cancellationToken)
     {
+        var directoryPath = userSearchCriteria.UserSearchDto.GetNormalizedBaseDirectory();
         if (string.IsNullOrWhiteSpace(directoryPath) || !Directory.Exists(directoryPath))
         {
             throw new ArgumentException("Invalid directory path.", nameof(directoryPath));
         }
 
-        FileMatcher fileMatcher = RegexSearch != null
-                                    ? new FileMatcher(directoryPath, RegexSearch)
-                                    : new FileMatcher(directoryPath, TextSearches);
+        FileMatcher fileMatcher = userSearchCriteria.CreateFileMatcher(directoryPath);
 
         await foreach (var val in SearchFilesInternalAsync(directoryPath,
                                         includePatterns,
@@ -263,9 +233,6 @@ public class FileSearch
         {
             yield break;
         }
-
-        if (SearchCriteria == null)
-            yield break; // Should not happen.
 
         var hasTextChecks = textChecks.HasTextChecks;
 
@@ -337,7 +304,7 @@ public class FileSearch
 
             var passesMetadataChecks = true;
             var textFileStatus = defaultTextFileInference;
-            if (SearchCriteria.HasMetadataCriteria)
+            if (SearchCriteria!.UserSearchDto.HasMetadataCriteria)
             {
                 matchedItem = new FileDisplay(match.Path, TextFileDetection.FileTextTreatment.Indeterminate, _fileLocationRepository);
                 matchedItem.InitializeMetadata();
@@ -435,13 +402,13 @@ public class FileSearch
 
     private bool MeetsMetadataCriteria(FileDisplay item)
     {
-        if (SearchCriteria!.ModifiedBefore.HasValue
-            && item.LastModified > SearchCriteria.ModifiedBefore)
+        if (SearchCriteria!.UserSearchDto.ModifiedBefore.HasValue
+            && item.LastModified > SearchCriteria.UserSearchDto.ModifiedBefore)
         {
             return false;
         }
-        if (SearchCriteria!.ModifiedAfter.HasValue
-            && item.LastModified < SearchCriteria.ModifiedAfter)
+        if (SearchCriteria!.UserSearchDto.ModifiedAfter.HasValue
+            && item.LastModified < SearchCriteria.UserSearchDto.ModifiedAfter)
         {
             return false;
         }
@@ -466,8 +433,12 @@ public class FileSearch
 
     public void GetMatches(string filePath, TextFilePreviewMode mode, Action<PreviewLineGeneratedEventArgs> matchAction)
     {
-        if (TextSearches.Count == 0
-            && RegexSearch == null
+        if (SearchCriteria == null)
+        {
+            return;
+        }
+
+        if (!SearchCriteria.IsTextSearch
             && mode == TextFilePreviewMode.MatchPreview)
         {
             return;
@@ -479,9 +450,7 @@ public class FileSearch
 
         try
         {
-            var matcher = RegexSearch != null
-                            ? new FileMatcher(null, RegexSearch)
-                            : new FileMatcher(null, TextSearches);
+            var matcher = SearchCriteria.CreateFileMatcher(null);
             matcher.GetMatches(filePath, accumulatingMatchAction);
             accumulatingMatchAction(null); // Publish the last line.
         }

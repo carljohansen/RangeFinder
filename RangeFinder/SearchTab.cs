@@ -10,6 +10,7 @@ using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Data;
 using System.Diagnostics;
+using System.Text.RegularExpressions;
 
 namespace RangeFinder;
 
@@ -142,10 +143,29 @@ public partial class SearchTab : UserControl
         SearchOutcome? searchOutcome = null;
         try
         {
-            searchOutcome = await _currentSearch.SearchAndPopulateTableAsync(searchDto, _searchCancellationTokenSource.Token);
+            var searchCriteria = new UserSearchCriteria(searchDto);
+            searchOutcome = await _currentSearch.SearchAndPopulateTableAsync(searchCriteria, _searchCancellationTokenSource.Token);
             if (!_isClosing)
             {
                 SetStatusText(searchOutcome.StatusMessage);
+            }
+        }
+        catch (RegexParseException ex)
+        {
+            SetStatusText(ex.Message);
+            cmbContainingText.BackColor = Color.Pink;
+            cmbContainingText.Focus();
+            var badText = cmbContainingText.Text;
+            cmbContainingText.SelectedIndex = -1;
+            cmbContainingText.Text = badText;
+            if (ex.Offset >= 0
+                && ex.Offset < cmbContainingText.Text.Length)
+            {
+                cmbContainingText.Select(ex.Offset, 1);
+            }
+            else
+            {
+                cmbContainingText.Select(0, 0);
             }
         }
         catch
@@ -167,7 +187,10 @@ public partial class SearchTab : UserControl
         TextCriterionHistoryCollection.Instance.SearchTextHistory.AddItem(searchDto.TextSearchPattern);
         TextCriterionHistoryCollection.Instance.ExclusionsHistory.AddItem(searchDto.RawExcludeFilesPattern);
 
-        PopulateHistoryDropdowns();
+        if (searchOutcome != null)
+        {
+            PopulateHistoryDropdowns();
+        }
 
         if (ResultGridTotalWidth() != gridTotalWidthBeforeSearch)
         {
@@ -350,7 +373,7 @@ public partial class SearchTab : UserControl
             return;
 
         var folderToExclude = selectedFileDisplay.Location.Location;
-        var exclusionsPlusNew = _currentSearch.SearchCriteria?.AddFolderExclusion(folderToExclude, cmbExceptFilePattern.Text);
+        var exclusionsPlusNew = _currentSearch.SearchCriteria?.UserSearchDto.AddFolderExclusion(folderToExclude, cmbExceptFilePattern.Text);
         if (exclusionsPlusNew != null)
         {
             cmbExceptFilePattern.Text = exclusionsPlusNew;
@@ -534,7 +557,7 @@ public partial class SearchTab : UserControl
 
         var enableOpenWithTextEditor = false;
 
-        if (_currentSearch?.SearchCriteria?.HasTextSearch() ?? false)
+        if (_currentSearch?.SearchCriteria?.UserSearchDto.HasTextSearch() ?? false)
         {
             enableOpenWithTextEditor = true; // We found the text in it, so we assume it's a text file.
         }

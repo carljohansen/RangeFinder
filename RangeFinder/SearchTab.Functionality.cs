@@ -197,7 +197,7 @@ public partial class SearchTab
 
         SetStatusText(e.StatusMessage);
         SetProgress(e.ProgressPercentage);
-        RaiseFilesFoundUpdate(searchStatus: FileSearchStatus.Running, searchIncludesFolders: _currentSearch.SearchCriteria?.IncludeFolders ?? false);
+        RaiseFilesFoundUpdate(searchStatus: FileSearchStatus.Running, searchIncludesFolders: _currentSearch.SearchCriteria?.UserSearchDto.IncludeFolders ?? false);
     }
 
     private void RaiseFilesFoundUpdate(int? fileCount = null, bool searchIncludesFolders = false, FileSearchStatus searchStatus = FileSearchStatus.NotRunning)
@@ -560,7 +560,7 @@ public partial class SearchTab
             var folderToExclude = fileDisplay.Attributes.HasFlag(FileAttributes.Directory)
                               ? fileDisplay.FullPath
                               : fileDisplay.Location.Location;
-            var exclusionsPlusNew = SearchTab._currentSearch.SearchCriteria?.AddFolderExclusion(folderToExclude, SearchTab.cmbExceptFilePattern.Text);
+            var exclusionsPlusNew = SearchTab._currentSearch.SearchCriteria?.UserSearchDto.AddFolderExclusion(folderToExclude, SearchTab.cmbExceptFilePattern.Text);
             return exclusionsPlusNew;
         }
 
